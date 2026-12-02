@@ -21,6 +21,8 @@
 
     <modules>
         <module>collection-service</module>
+        <module>auth-service</module>
+        <module>api-gateway</module>
     </modules>
 
     <dependencies>

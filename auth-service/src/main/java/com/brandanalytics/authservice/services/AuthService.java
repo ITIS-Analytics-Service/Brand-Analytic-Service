@@ -9,6 +9,7 @@ public interface AuthService {
 
     TokenPair authenticate(UserLoginRequest request);
 
-
     TokenPair refreshToken(RefreshTokenRequest request);
+
+    void logout();
 }

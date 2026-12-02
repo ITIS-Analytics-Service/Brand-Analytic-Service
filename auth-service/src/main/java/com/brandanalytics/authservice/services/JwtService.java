@@ -3,36 +3,56 @@ package com.brandanalytics.authservice.services;
 import com.brandanalytics.authservice.dto.TokenPair;
 import com.brandanalytics.authservice.properties.JwtProperties;
 import io.jsonwebtoken.*;
-import io.jsonwebtoken.io.Decoders;
-import io.jsonwebtoken.security.Keys;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
-import javax.crypto.SecretKey;
-
-import java.time.Duration;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.security.KeyFactory;
+import java.security.NoSuchAlgorithmException;
+import java.security.PrivateKey;
+import java.security.PublicKey;
+import java.security.spec.InvalidKeySpecException;
+import java.security.spec.PKCS8EncodedKeySpec;
+import java.security.spec.X509EncodedKeySpec;
 import java.time.Instant;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 
 @Service
 @Slf4j
 public class JwtService {
 
+    private static final String TOKEN_TYPE = "tokenType";
+    private static final String ACCESS = "access";
+    private static final String REFRESH = "refresh";
+    private static final String RSA = "RSA";
+
     private final JwtProperties jwtProperties;
+
+    private final PrivateKey privateKey;
+
+    private final PublicKey publicKey;
 
     private final JwtParser parser;
 
-    private static final String HEADER_TYPE = "JWT";
-
     public JwtService(JwtProperties jwtProperties) {
         this.jwtProperties = jwtProperties;
-        this.parser = Jwts.parser()
-                .verifyWith(getSignInKey())
-                .build();
+        try {
+            this.privateKey = loadPrivateKey();
+            this.publicKey = loadPublicKey();
+
+            this.parser = Jwts.parser()
+                    .verifyWith(publicKey)
+                    .build();
+        } catch (Exception e) {
+            throw new IllegalArgumentException(
+                    "Failed to initialize JWT keys", e
+            );
+        }
+
     }
 
     public TokenPair generateTokenPair(Authentication authentication) {
@@ -43,78 +63,126 @@ public class JwtService {
     }
 
     public String generateAccessToken(Authentication authentication) {
-        return generateToken(authentication, jwtProperties.accessExpiration(), new HashMap<>());
+        return generateToken(
+                authentication,
+                jwtProperties.accessExpiration(),
+                ACCESS
+        );
     }
 
     public String generateRefreshToken(Authentication authentication) {
-        Map<String, Object> claims = new HashMap<>();
-        claims.put("tokenType", "refresh");
-        return generateToken(authentication, jwtProperties.refreshExpiration(), claims);
+        return generateToken(
+                authentication,
+                jwtProperties.refreshExpiration(),
+                REFRESH
+        );
     }
 
-
-    private String generateToken(Authentication authentication, Duration expiration, Map<String, Object> claims) {
-        UserDetails userPrincipal = (UserDetails) authentication.getPrincipal();
+    private String generateToken(
+            Authentication authentication,
+            java.time.Duration expiration,
+            String tokenType
+    ) {
+        UserDetails userDetails =
+                (UserDetails) authentication.getPrincipal();
 
         Instant now = Instant.now();
-        Instant expiryDate = now.plus(expiration);
 
         return Jwts.builder()
-                .header()
-                .add("typ", HEADER_TYPE)
-                .and()
-                .subject(userPrincipal.getUsername())
+                .subject(userDetails.getUsername())
+                .id(UUID.randomUUID().toString())
+                .claim(TOKEN_TYPE, tokenType)
                 .issuedAt(Date.from(now))
-                .claims(claims)
-                .expiration(Date.from(expiryDate))
-                .signWith(getSignInKey())
+                .expiration(Date.from(now.plus(expiration)))
+                .signWith(privateKey, Jwts.SIG.RS256)
                 .compact();
     }
 
-    public boolean validateTokenForUser(String token, UserDetails userDetails) {
-        String username = extractUsernameFromToken(token);
+    public boolean isAccessToken(String token) {
+        Claims claims = extractAllClaims(token);
 
-        return username != null && username.equals(userDetails.getUsername());
-    }
-
-    public boolean isValidToken(String token) {
-        return extractAllClaims(token) != null;
+        return claims != null
+                && ACCESS.equals(claims.get(TOKEN_TYPE, String.class));
     }
 
     public boolean isRefreshToken(String token) {
         Claims claims = extractAllClaims(token);
+        return claims != null
+                && REFRESH.equals(claims.get(TOKEN_TYPE, String.class));
+    }
 
-        if (claims == null) {
-            return false;
-        }
+    public boolean validateTokenForUser(String token, UserDetails userDetails) {
+        Claims claims = extractAllClaims(token);
 
-        return "refresh".equals(claims.get("tokenType"));
+        return claims != null && userDetails.getUsername().equals(claims.getSubject());
     }
 
     public String extractUsernameFromToken(String token) {
         Claims claims = extractAllClaims(token);
-
-        if (claims != null) {
-            return claims.getSubject();
-        }
-        return null;
+        return claims != null ? claims.getSubject() : null;
     }
 
     private Claims extractAllClaims(String token) {
-        Claims claims;
-        try {
-            claims = parser.parseSignedClaims(token)
-                    .getPayload();
-        } catch (JwtException | IllegalArgumentException e) {
-            throw new RuntimeException(e);
+        if (token == null || token.isBlank()) {
+            return null;
         }
-        return claims;
+
+        try {
+            var jws = parser.parseSignedClaims(token);
+
+            if (!"RS256".equals(jws.getHeader().getAlgorithm())){
+                return null;
+            }
+
+            return jws.getPayload();
+        } catch (JwtException | IllegalArgumentException e) {
+            return null;
+        }
     }
 
-    private SecretKey getSignInKey() {
-        byte[] keyBytes = Decoders.BASE64.decode(jwtProperties.secret());
-        return Keys.hmacShaKeyFor(keyBytes);
+
+    private PrivateKey loadPrivateKey() throws Exception {
+        String pem;
+        try(InputStream in = jwtProperties.privateKeyPath().getInputStream()) {
+            pem = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+        }
+        String privateKey = pem
+                .replace("-----BEGIN PRIVATE KEY-----", "")
+                .replace("-----END PRIVATE KEY-----", "")
+                .replaceAll("\\s", "");
+
+        byte[] decoded = Base64.getDecoder()
+                .decode(privateKey);
+
+        KeyFactory keyFactory = KeyFactory.getInstance(RSA);
+        PKCS8EncodedKeySpec keySpec = new PKCS8EncodedKeySpec(decoded);
+
+        return keyFactory.generatePrivate(keySpec);
     }
+
+    private PublicKey loadPublicKey() throws Exception {
+        String pem;
+        try(InputStream is = jwtProperties.publicKeyPath().getInputStream()) {
+            pem = new String(is.readAllBytes(), StandardCharsets.UTF_8);
+        }
+
+        String publicKey = pem
+                .replace("-----BEGIN PUBLIC KEY-----", "")
+                .replace("-----END PUBLIC KEY-----", "")
+                .replaceAll("\\s", "");
+
+        byte[] decoded = Base64.getDecoder()
+                .decode(publicKey);
+
+        X509EncodedKeySpec keySpec = new X509EncodedKeySpec(decoded);
+
+        return KeyFactory.getInstance(RSA)
+                .generatePublic(keySpec);
+    }
+
+
+
+
 
 
 }
