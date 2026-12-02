@@ -1,37 +1,53 @@
 package com.brandanalytics.authservice.controllers;
 
-import com.brandanalytics.authservice.dto.AuthResponse;
-import com.brandanalytics.authservice.dto.RegisterResponse;
-import com.brandanalytics.authservice.dto.UserCreateRequest;
-import com.brandanalytics.authservice.dto.UserLoginRequest;
-import com.brandanalytics.authservice.services.UserService;
+import com.brandanalytics.authservice.dto.*;
+import com.brandanalytics.authservice.dto.RefreshTokenRequest;
+import com.brandanalytics.authservice.services.AuthService;
 import jakarta.validation.Valid;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+@Slf4j
 @RestController
-@RequestMapping("/auth")
+@RequestMapping("/api/auth")
 public class AuthController {
 
-    private final UserService userService;
+    private final AuthService authService;
 
-    public AuthController(UserService userService) {
-        this.userService = userService;
+    public AuthController(AuthService authService) {
+        this.authService = authService;
     }
 
     @PostMapping("/register")
-    public ResponseEntity<RegisterResponse> register(@Valid UserCreateRequest request) {
+    public ResponseEntity<RegisterResponse> register(@RequestBody @Valid UserCreateRequest request) {
+        log.debug("Begin user register: {}", request);
         return ResponseEntity
                 .status(HttpStatus.CREATED)
-                .body(userService.createUser(request));
+                .body(authService.createUser(request));
     }
 
     @PostMapping("/login")
-    public ResponseEntity<AuthResponse> login(@Valid UserLoginRequest request) {
-        return ResponseEntity.ok(userService.authenticate(request));
+    public ResponseEntity<TokenPair> login(@RequestBody @Valid UserLoginRequest request) {
+        log.debug("User login: {}", request.email());
+        return ResponseEntity.ok(authService.authenticate(request));
+    }
+
+    @PostMapping("/refresh-token")
+    public ResponseEntity<TokenPair> refreshToken(@RequestBody @Valid RefreshTokenRequest request) {
+        log.debug("Update refresh token: {}", request);
+
+        TokenPair tokenPair = authService.refreshToken(request);
+        return ResponseEntity.ok(tokenPair);
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<String> logout() {
+        authService.logout();
+        return ResponseEntity.ok("You have been signed out");
     }
 }

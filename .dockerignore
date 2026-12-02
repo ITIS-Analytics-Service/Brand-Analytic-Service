@@ -1,0 +1,8 @@
+.env
+.idea
+
+**/target
+
+.git
+
+**/secrets

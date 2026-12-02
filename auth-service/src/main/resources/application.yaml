@@ -1,3 +1,30 @@
 spring:
   application:
     name: auth-service
+  liquibase:
+    change-log: classpath:/db/changelog/db.changelog-master.yaml
+  jpa:
+    hibernate:
+      ddl-auto: validate
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+  data:
+    redis:
+      port: 6379
+      host: redis
+
+
+app:
+  jwt:
+    access-expiration: 10m
+    refreshExpiration: 7d
+    private-key-path: ${JWT_PRIVATE_KEY_PATH:file:secrets/jwt-private.pem}
+    public-key-path: classpath:keys/jwt-public.pem
+server:
+  port: 8091
+
+logging:
+  level:
+    root: debug
