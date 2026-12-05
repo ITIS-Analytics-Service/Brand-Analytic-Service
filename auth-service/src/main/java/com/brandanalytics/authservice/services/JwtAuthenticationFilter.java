@@ -47,7 +47,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             return;
         }
 
-        String username = jwtService.extractUsernameFromToken(jwt);
+        String username = jwtService.extractUserIdFromToken(jwt);
 
         if (username == null) {
             response.sendError(

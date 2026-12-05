@@ -7,6 +7,8 @@ import com.brandanalytics.authservice.models.User;
 import com.brandanalytics.authservice.properties.JwtProperties;
 import com.brandanalytics.authservice.repositories.TokenRepository;
 import com.brandanalytics.authservice.repositories.UserRepository;
+import com.brandanalytics.authservice.security.CustomUserDetailsImpl;
+import com.brandanalytics.authservice.security.CustomUserDetailsServiceImpl;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -34,13 +36,13 @@ public class AuthServiceImpl implements AuthService {
 
     private final JwtService jwtService;
 
-    private final UserDetailsService userDetailsService;
+    private final CustomUserDetailsServiceImpl userDetailsService;
 
     private final TokenRepository tokenRepository;
 
     private final JwtProperties jwtProperties;
 
-    public AuthServiceImpl(UserRepository userRepository, PasswordEncoder passwordEncoder, AuthenticationManager authenticationManager, JwtService jwtService, UserDetailsService userDetailsService, TokenRepository repository, JwtProperties jwtProperties) {
+    public AuthServiceImpl(UserRepository userRepository, PasswordEncoder passwordEncoder, AuthenticationManager authenticationManager, JwtService jwtService, CustomUserDetailsServiceImpl userDetailsService, TokenRepository repository, JwtProperties jwtProperties) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.authenticationManager = authenticationManager;
@@ -94,10 +96,15 @@ public class AuthServiceImpl implements AuthService {
         log.debug("Authenticating successful for {}", email);
 
         TokenPair tokenPair = jwtService.generateTokenPair(authentication);
+
         log.debug("Tokens have been created");
-        UserDetails userDetails = (UserDetails) authentication.getPrincipal();
+
+        CustomUserDetailsImpl userDetails = (CustomUserDetailsImpl) authentication.getPrincipal();
+
+        String userId = userDetails.getUserId().toString();
+
         tokenRepository.storeRefreshToken(
-                userDetails.getUsername(),
+                userId,
                 tokenPair.refreshToken(),
                 jwtProperties.refreshExpiration()
         );
@@ -117,16 +124,16 @@ public class AuthServiceImpl implements AuthService {
             throw new IllegalArgumentException("Invalid refresh token");
         }
 
-        String username = jwtService.extractUsernameFromToken(refreshToken);
+        String userId = jwtService.extractUserIdFromToken(refreshToken);
 
-        if (username == null) {
+        if (userId == null) {
             log.error("Invalid refresh token");
             throw new IllegalArgumentException(
                     "Invalid refresh token"
             );
         }
 
-        if (!tokenRepository.isRefreshTokenValid(username, refreshToken)) {
+        if (!tokenRepository.isRefreshTokenValid(userId, refreshToken)) {
             log.error("Refresh token is revoked or invalid");
 
             throw new IllegalArgumentException(
@@ -134,9 +141,9 @@ public class AuthServiceImpl implements AuthService {
             );
         }
 
-        UserDetails userDetails = userDetailsService.loadUserByUsername(username);
+        CustomUserDetailsImpl userDetails = userDetailsService.loadUserById(UUID.fromString(userId));
 
-        log.debug("Username: {}", userDetails.getUsername());
+        log.debug("Username: {}", userDetails.getUserId());
 
 
         Authentication authentication = new UsernamePasswordAuthenticationToken(
@@ -150,7 +157,7 @@ public class AuthServiceImpl implements AuthService {
         log.debug("New pair of Tokens has been created");
 
         tokenRepository.storeRefreshToken(
-                username,
+                userId,
                 newTokenPair.refreshToken(),
                 jwtProperties.refreshExpiration()
         );
@@ -164,14 +171,14 @@ public class AuthServiceImpl implements AuthService {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
         if (authentication == null
-                || !(authentication.getPrincipal() instanceof  UserDetails userDetails)) {
+                || !(authentication.getPrincipal() instanceof  CustomUserDetailsImpl userDetails)) {
             log.error("User is not authenticated");
             throw new IllegalStateException(
                     "User is not authenticated"
             );
         }
 
-        tokenRepository.removeRefreshToken(userDetails.getUsername());
+        tokenRepository.removeRefreshToken(userDetails.getUserId().toString());
     }
 
     private String normalizeEmail(String email) {

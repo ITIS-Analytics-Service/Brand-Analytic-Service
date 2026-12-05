@@ -2,20 +2,18 @@ package com.brandanalytics.authservice.services;
 
 import com.brandanalytics.authservice.dto.TokenPair;
 import com.brandanalytics.authservice.properties.JwtProperties;
+import com.brandanalytics.authservice.security.CustomUserDetailsImpl;
 import io.jsonwebtoken.*;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
-import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.security.KeyFactory;
-import java.security.NoSuchAlgorithmException;
 import java.security.PrivateKey;
 import java.security.PublicKey;
-import java.security.spec.InvalidKeySpecException;
 import java.security.spec.PKCS8EncodedKeySpec;
 import java.security.spec.X509EncodedKeySpec;
 import java.time.Instant;
@@ -83,13 +81,13 @@ public class JwtService {
             java.time.Duration expiration,
             String tokenType
     ) {
-        UserDetails userDetails =
-                (UserDetails) authentication.getPrincipal();
+        CustomUserDetailsImpl userDetails =
+                (CustomUserDetailsImpl) authentication.getPrincipal();
 
         Instant now = Instant.now();
 
         return Jwts.builder()
-                .subject(userDetails.getUsername())
+                .subject(userDetails.getUserId().toString())
                 .id(UUID.randomUUID().toString())
                 .claim(TOKEN_TYPE, tokenType)
                 .issuedAt(Date.from(now))
@@ -114,10 +112,15 @@ public class JwtService {
     public boolean validateTokenForUser(String token, UserDetails userDetails) {
         Claims claims = extractAllClaims(token);
 
-        return claims != null && userDetails.getUsername().equals(claims.getSubject());
+        if(claims == null || !(userDetails instanceof CustomUserDetailsImpl customUserDetails)) {
+            return false;
+        }
+
+        return customUserDetails.getUserId().toString()
+                .equals(claims.getSubject());
     }
 
-    public String extractUsernameFromToken(String token) {
+    public String extractUserIdFromToken(String token) {
         Claims claims = extractAllClaims(token);
         return claims != null ? claims.getSubject() : null;
     }

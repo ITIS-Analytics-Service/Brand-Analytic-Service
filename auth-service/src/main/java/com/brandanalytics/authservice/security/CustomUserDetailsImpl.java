@@ -9,6 +9,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.UUID;
 
 public class CustomUserDetailsImpl implements UserDetails {
 
@@ -16,6 +17,10 @@ public class CustomUserDetailsImpl implements UserDetails {
 
     public CustomUserDetailsImpl(User user) {
         this.user = user;
+    }
+
+    public UUID getUserId() {
+        return user.getId();
     }
 
     @Override

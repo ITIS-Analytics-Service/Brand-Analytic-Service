@@ -23,11 +23,11 @@ public class TokenRepository {
     }
 
     public void storeRefreshToken(
-            String username,
+            String userId,
             String refreshToken,
             Duration expiration
     ) {
-        String key = REFRESH_TOKEN_KEY_PREFIX + username;
+        String key = REFRESH_TOKEN_KEY_PREFIX + userId;
 
         redisTemplate.opsForValue().set(
                 key,
@@ -37,10 +37,10 @@ public class TokenRepository {
     }
 
     public boolean isRefreshTokenValid(
-            String username,
+            String userId,
             String refreshToken
     ) {
-        String key = REFRESH_TOKEN_KEY_PREFIX + username;
+        String key = REFRESH_TOKEN_KEY_PREFIX + userId;
 
         Object storedHash = redisTemplate.opsForValue().get(key);
 
@@ -56,8 +56,8 @@ public class TokenRepository {
         );
     }
 
-    public void removeRefreshToken(String username) {
-        String key = REFRESH_TOKEN_KEY_PREFIX + username;
+    public void removeRefreshToken(String userId) {
+        String key = REFRESH_TOKEN_KEY_PREFIX + userId;
         redisTemplate.delete(key);
     }
 
