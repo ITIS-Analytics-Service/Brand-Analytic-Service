@@ -1,0 +1,1 @@
+alter table brands rename column username to name;

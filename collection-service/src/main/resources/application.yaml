@@ -1,3 +1,22 @@
+server:
+  port: 8092
+
 spring:
   application:
     name: collection-service
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/collection_service_db
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
+
+  liquibase:
+    change-log: classpath:/db/changelog/db.changelog-master.yaml
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+
+app:
+  jwt:
+    public-key-path: classpath:keys/jwt-public.pem
