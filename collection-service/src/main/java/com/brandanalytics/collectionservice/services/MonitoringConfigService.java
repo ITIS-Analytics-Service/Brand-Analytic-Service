@@ -1,7 +1,7 @@
 package com.brandanalytics.collectionservice.services;
 
-import com.brandanalytics.collectionservice.dto.MonitoringConfigRequest;
-import com.brandanalytics.collectionservice.dto.MonitoringConfigResponse;
+import com.brandanalytics.collectionservice.dto.requests.MonitoringConfigRequest;
+import com.brandanalytics.collectionservice.dto.responses.MonitoringConfigResponse;
 
 import java.util.UUID;
 

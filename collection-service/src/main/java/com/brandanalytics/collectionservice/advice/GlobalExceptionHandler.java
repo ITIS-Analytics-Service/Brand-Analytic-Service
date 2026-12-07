@@ -1,6 +1,6 @@
 package com.brandanalytics.collectionservice.advice;
 
-import com.brandanalytics.collectionservice.exceptions.UserConfigNotFoundException;
+import com.brandanalytics.collectionservice.exceptions.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -20,5 +20,47 @@ public class GlobalExceptionHandler {
                         Instant.now())
                 );
     }
+
+    @ExceptionHandler(KeywordsDuplicateException.class)
+    public ResponseEntity<ErrorResponse> handleKeywordsDuplicateException(KeywordsDuplicateException ex) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(new ErrorResponse(
+                        ex.getMessage(),
+                        HttpStatus.BAD_REQUEST.value(),
+                        Instant.now()
+                ));
+    }
+
+    @ExceptionHandler(UserBrandNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleUserBrandNotFoundException(UserBrandNotFoundException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(new ErrorResponse(
+                        ex.getMessage(),
+                        HttpStatus.NOT_FOUND.value(),
+                        Instant.now()
+                ));
+    }
+
+    @ExceptionHandler(ExclusionNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleExclusionNotFoundException(ExclusionNotFoundException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(new ErrorResponse(
+                        ex.getMessage(),
+                        HttpStatus.NOT_FOUND.value(),
+                        Instant.now()
+                ));
+    }
+
+    @ExceptionHandler(ExclusionAlreadyExistsException.class)
+    public ResponseEntity<ErrorResponse> handleExclusionAlreadyExists(ExclusionAlreadyExistsException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(new ErrorResponse(
+                        ex.getMessage(),
+                        HttpStatus.CONFLICT.value(),
+                        Instant.now()
+                ));
+    }
+
+
 }
 

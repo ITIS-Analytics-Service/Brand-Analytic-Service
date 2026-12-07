@@ -1,6 +1,6 @@
 package com.brandanalytics.collectionservice.helper;
 
-import com.brandanalytics.collectionservice.dto.MonitoringConfigResponse;
+import com.brandanalytics.collectionservice.dto.responses.MonitoringConfigResponse;
 import com.brandanalytics.collectionservice.models.Brand;
 import com.brandanalytics.collectionservice.models.MonitoringConfig;
 import org.springframework.stereotype.Component;
@@ -16,7 +16,7 @@ public class MonitorConfigMapper {
         return new MonitoringConfigResponse(
                 config.getId(),
                 brand.getId(),
-                brand.getUsername(),
+                brand.getName(),
                 config.getIntervalMinutes(),
                 config.isMonitoringActive(),
                 selectedSources,

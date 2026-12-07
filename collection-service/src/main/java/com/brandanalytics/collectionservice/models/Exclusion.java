@@ -31,5 +31,5 @@ public class Exclusion {
     private String value;
 
     @Column(name = "created_at", nullable = false)
-    private Instant created_at;
+    private Instant createdAt;
 }

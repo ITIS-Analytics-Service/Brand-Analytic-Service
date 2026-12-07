@@ -1,4 +1,4 @@
-package com.brandanalytics.collectionservice.dto;
+package com.brandanalytics.collectionservice.dto.responses;
 
 import java.time.Instant;
 import java.util.List;

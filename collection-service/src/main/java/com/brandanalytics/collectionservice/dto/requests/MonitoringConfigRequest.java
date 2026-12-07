@@ -1,4 +1,4 @@
-package com.brandanalytics.collectionservice.dto;
+package com.brandanalytics.collectionservice.dto.requests;
 
 import java.util.List;
 
