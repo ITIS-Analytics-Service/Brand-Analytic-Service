@@ -4,8 +4,8 @@ import com.brandanalytics.collectionservice.dto.requests.MonitoringKeywordReques
 import com.brandanalytics.collectionservice.dto.responses.MonitoringKeywordResponse;
 import com.brandanalytics.collectionservice.exceptions.KeywordsDuplicateException;
 import com.brandanalytics.collectionservice.exceptions.UserConfigNotFoundException;
-import com.brandanalytics.collectionservice.models.MonitoringConfig;
-import com.brandanalytics.collectionservice.models.MonitoringKeyword;
+import com.brandanalytics.collectionservice.models.monitorings.MonitoringConfig;
+import com.brandanalytics.collectionservice.models.monitorings.MonitoringKeyword;
 import com.brandanalytics.collectionservice.repositories.MonitoringKeywordRepository;
 import com.brandanalytics.collectionservice.repositories.MonitoringConfigRepository;
 import lombok.extern.slf4j.Slf4j;

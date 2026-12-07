@@ -1,5 +1,6 @@
-package com.brandanalytics.collectionservice.models;
+package com.brandanalytics.collectionservice.models.monitorings;
 
+import com.brandanalytics.collectionservice.models.MatchType;
 import jakarta.persistence.*;
 import lombok.*;
 

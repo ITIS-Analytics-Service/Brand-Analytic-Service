@@ -1,4 +1,4 @@
-package com.brandanalytics.collectionservice.models;
+package com.brandanalytics.collectionservice.models.monitorings;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;

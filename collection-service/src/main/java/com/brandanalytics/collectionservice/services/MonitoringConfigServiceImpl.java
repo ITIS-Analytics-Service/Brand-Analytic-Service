@@ -6,6 +6,9 @@ import com.brandanalytics.collectionservice.exceptions.InvalidMonitoringSourcesE
 import com.brandanalytics.collectionservice.exceptions.UserConfigNotFoundException;
 import com.brandanalytics.collectionservice.helper.MonitorConfigMapper;
 import com.brandanalytics.collectionservice.models.*;
+import com.brandanalytics.collectionservice.models.monitorings.MonitoringConfig;
+import com.brandanalytics.collectionservice.models.monitorings.MonitoringConfigSource;
+import com.brandanalytics.collectionservice.models.monitorings.MonitoringConfigSourceId;
 import com.brandanalytics.collectionservice.repositories.BrandRepository;
 import com.brandanalytics.collectionservice.repositories.MonitoringConfigRepository;
 import com.brandanalytics.collectionservice.repositories.MonitoringConfigSourceRepository;

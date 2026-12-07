@@ -1,7 +1,7 @@
 package com.brandanalytics.collectionservice.repositories;
 
-import com.brandanalytics.collectionservice.models.MonitoringConfigSource;
-import com.brandanalytics.collectionservice.models.MonitoringConfigSourceId;
+import com.brandanalytics.collectionservice.models.monitorings.MonitoringConfigSource;
+import com.brandanalytics.collectionservice.models.monitorings.MonitoringConfigSourceId;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;

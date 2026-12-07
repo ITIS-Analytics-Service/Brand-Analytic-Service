@@ -2,7 +2,7 @@ package com.brandanalytics.collectionservice.helper;
 
 import com.brandanalytics.collectionservice.dto.responses.MonitoringConfigResponse;
 import com.brandanalytics.collectionservice.models.Brand;
-import com.brandanalytics.collectionservice.models.MonitoringConfig;
+import com.brandanalytics.collectionservice.models.monitorings.MonitoringConfig;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
