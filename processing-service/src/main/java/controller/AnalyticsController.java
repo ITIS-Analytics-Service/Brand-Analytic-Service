@@ -8,7 +8,6 @@ import repository.MentionRepository;
 
 import java.time.*;
 import java.util.List;
-import java.util.UUID;
 
 @RestController
 @RequestMapping("/analytics")

@@ -6,13 +6,28 @@
         <sourceOutputDir name="target/generated-sources/annotations" />
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
+      </profile>
+      <profile name="Annotation profile for brand-analytics" enabled="true">
+        <sourceOutputDir name="target/generated-sources/annotations" />
+        <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
+        <outputRelativeToContentRoot value="true" />
+        <processorPath useClasspath="false">
+          <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.38/lombok-1.18.38.jar" />
+        </processorPath>
+        <module name="api-gateway" />
+        <module name="auth-service" />
+        <module name="collection-service" />
         <module name="processing-service" />
       </profile>
     </annotationProcessing>
   </component>
   <component name="JavacSettings">
     <option name="ADDITIONAL_OPTIONS_OVERRIDE">
-      <module name="processing-service" options="-parameters" />
+      <module name="api-gateway" options="-parameters -Xlint -Xlint:-processing" />
+      <module name="auth-service" options="-parameters -Xlint -Xlint:-processing" />
+      <module name="brand-analytics" options="-parameters -Xlint -Xlint:-processing" />
+      <module name="collection-service" options="-parameters -Xlint -Xlint:-processing" />
+      <module name="processing-service" options="-parameters -Xlint -Xlint:-processing" />
     </option>
   </component>
 </project>
