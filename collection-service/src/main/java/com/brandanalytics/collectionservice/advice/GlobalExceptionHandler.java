@@ -61,6 +61,70 @@ public class GlobalExceptionHandler {
                 ));
     }
 
+    @ExceptionHandler(MonitoringNotActiveException.class)
+    public ResponseEntity<ErrorResponse> handleMonitoringNotActiveException(MonitoringNotActiveException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(new ErrorResponse(
+                        ex.getMessage(),
+                        HttpStatus.CONFLICT.value(),
+                        Instant.now()
+                ));
+    }
+
+    @ExceptionHandler(MonitoringKeywordsNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleMonitoringKeywordsNotFoundException(MonitoringKeywordsNotFoundException ex) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(new ErrorResponse(
+                        ex.getMessage(),
+                        HttpStatus.BAD_REQUEST.value(),
+                        Instant.now()
+                ));
+    }
+
+    @ExceptionHandler(MonitoringSourcesNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleMonitoringSourcesNotFoundException(MonitoringSourcesNotFoundException ex) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(new ErrorResponse(
+                        ex.getMessage(),
+                        HttpStatus.BAD_REQUEST.value(),
+                        Instant.now()
+                ));
+    }
+
+    @ExceptionHandler(ActiveCollectionJobAlreadyExistsException.class)
+    public ResponseEntity<ErrorResponse> handleActiveCollectionJobAlreadyExistsException(ActiveCollectionJobAlreadyExistsException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(new ErrorResponse(
+                        ex.getMessage(),
+                        HttpStatus.CONFLICT.value(),
+                        Instant.now()
+                ));
+    }
+
+    @ExceptionHandler(InvalidCollectionPeriodException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidCollectionPeriodException(
+            InvalidCollectionPeriodException ex
+    ) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(new ErrorResponse(
+                        ex.getMessage(),
+                        HttpStatus.BAD_REQUEST.value(),
+                        Instant.now()
+                ));
+    }
+
+    @ExceptionHandler(UserCollectionJobNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleUserCollectionJobNotFound(
+            UserCollectionJobNotFoundException ex
+    ) {
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(new ErrorResponse(
+                        ex.getMessage(),
+                        HttpStatus.NOT_FOUND.value(),
+                        Instant.now()
+                ));
+    }
 
 }
 

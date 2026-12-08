@@ -7,3 +7,5 @@ databaseChangeLog:
       file: db/changelog/v1/003-alter_column_in_brands_table.sql
   - include:
       file: db/changelog/v1/004-create_monitoring_keywords_table.sql
+  - include:
+      file: db/changelog/v1/005.create_collection_job_tables.sql

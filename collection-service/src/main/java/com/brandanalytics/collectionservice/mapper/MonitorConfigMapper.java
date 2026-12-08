@@ -1,4 +1,4 @@
-package com.brandanalytics.collectionservice.helper;
+package com.brandanalytics.collectionservice.mapper;
 
 import com.brandanalytics.collectionservice.dto.responses.MonitoringConfigResponse;
 import com.brandanalytics.collectionservice.models.Brand;

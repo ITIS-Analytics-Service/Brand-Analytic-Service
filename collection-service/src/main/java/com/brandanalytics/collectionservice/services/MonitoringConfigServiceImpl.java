@@ -4,7 +4,7 @@ import com.brandanalytics.collectionservice.dto.requests.MonitoringConfigRequest
 import com.brandanalytics.collectionservice.dto.responses.MonitoringConfigResponse;
 import com.brandanalytics.collectionservice.exceptions.InvalidMonitoringSourcesException;
 import com.brandanalytics.collectionservice.exceptions.UserConfigNotFoundException;
-import com.brandanalytics.collectionservice.helper.MonitorConfigMapper;
+import com.brandanalytics.collectionservice.mapper.MonitorConfigMapper;
 import com.brandanalytics.collectionservice.models.*;
 import com.brandanalytics.collectionservice.models.monitorings.MonitoringConfig;
 import com.brandanalytics.collectionservice.models.monitorings.MonitoringConfigSource;

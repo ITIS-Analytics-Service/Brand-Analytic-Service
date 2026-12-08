@@ -15,7 +15,9 @@ import java.util.UUID;
 public interface CollectionJobRepository extends JpaRepository<CollectionJob, UUID> {
 
     Page<CollectionJob> findAllByBrand_Id(UUID brandId, Pageable pageable);
-    
+
+    Page<CollectionJob> findAllByBrand_IdAndStatus(UUID brandId, CollectionJobStatus status, Pageable pageable);
+
     boolean existsByBrand_IdAndStatusIn(UUID brandId, Collection<CollectionJobStatus> status);
 
     Optional<CollectionJob> findByIdAndBrand_Id(UUID id, UUID brandId);
