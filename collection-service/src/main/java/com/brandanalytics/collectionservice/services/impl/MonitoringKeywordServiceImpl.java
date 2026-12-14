@@ -1,4 +1,4 @@
-package com.brandanalytics.collectionservice.services;
+package com.brandanalytics.collectionservice.services.impl;
 
 import com.brandanalytics.collectionservice.dto.requests.MonitoringKeywordRequest;
 import com.brandanalytics.collectionservice.dto.responses.MonitoringKeywordResponse;
@@ -8,6 +8,7 @@ import com.brandanalytics.collectionservice.models.monitorings.MonitoringConfig;
 import com.brandanalytics.collectionservice.models.monitorings.MonitoringKeyword;
 import com.brandanalytics.collectionservice.repositories.MonitoringKeywordRepository;
 import com.brandanalytics.collectionservice.repositories.MonitoringConfigRepository;
+import com.brandanalytics.collectionservice.services.MonitoringKeywordService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

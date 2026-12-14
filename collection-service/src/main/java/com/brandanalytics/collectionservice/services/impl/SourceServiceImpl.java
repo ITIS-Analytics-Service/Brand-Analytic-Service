@@ -1,8 +1,9 @@
-package com.brandanalytics.collectionservice.services;
+package com.brandanalytics.collectionservice.services.impl;
 
 import com.brandanalytics.collectionservice.dto.responses.SourceResponse;
 import com.brandanalytics.collectionservice.models.Source;
 import com.brandanalytics.collectionservice.repositories.SourceRepository;
+import com.brandanalytics.collectionservice.services.SourceService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

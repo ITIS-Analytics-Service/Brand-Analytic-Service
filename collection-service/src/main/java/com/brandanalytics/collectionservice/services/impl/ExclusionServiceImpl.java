@@ -1,4 +1,4 @@
-package com.brandanalytics.collectionservice.services;
+package com.brandanalytics.collectionservice.services.impl;
 
 import com.brandanalytics.collectionservice.dto.requests.ExclusionRequest;
 import com.brandanalytics.collectionservice.dto.responses.ExclusionResponse;
@@ -9,13 +9,13 @@ import com.brandanalytics.collectionservice.models.Brand;
 import com.brandanalytics.collectionservice.models.Exclusion;
 import com.brandanalytics.collectionservice.repositories.BrandRepository;
 import com.brandanalytics.collectionservice.repositories.ExclusionRepository;
+import com.brandanalytics.collectionservice.services.ExclusionService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 @Slf4j

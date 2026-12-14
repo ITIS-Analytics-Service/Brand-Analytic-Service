@@ -13,6 +13,8 @@ public interface CollectionJobService {
 
     CollectionJobResponse createManualJob(UUID userId, MonitoringJobRequest request);
 
+    boolean createScheduledJob(UUID configId);
+
     Page<CollectionJobResponse> getMyJobs(
             UUID userId,
             CollectionJobStatus status,

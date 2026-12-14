@@ -1,4 +1,4 @@
-package com.brandanalytics.collectionservice.services;
+package com.brandanalytics.collectionservice.services.impl;
 
 import com.brandanalytics.collectionservice.dto.requests.MonitoringConfigRequest;
 import com.brandanalytics.collectionservice.dto.responses.MonitoringConfigResponse;
@@ -13,11 +13,13 @@ import com.brandanalytics.collectionservice.repositories.BrandRepository;
 import com.brandanalytics.collectionservice.repositories.MonitoringConfigRepository;
 import com.brandanalytics.collectionservice.repositories.MonitoringConfigSourceRepository;
 import com.brandanalytics.collectionservice.repositories.SourceRepository;
+import com.brandanalytics.collectionservice.services.MonitoringConfigService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.*;
 
 @Slf4j
@@ -117,7 +119,8 @@ public class MonitoringConfigServiceImpl implements MonitoringConfigService {
             UUID userId, Brand brand,
             MonitoringConfigRequest request
     ) {
-        Optional<MonitoringConfig> optionalConfig = monitoringConfigRepository.findByBrand_UserId(userId);
+        Optional<MonitoringConfig> optionalConfig = monitoringConfigRepository
+                .findByBrandUserIdForUpdate(userId);
         MonitoringConfig config;
         Instant now = Instant.now();
 
@@ -128,17 +131,41 @@ public class MonitoringConfigServiceImpl implements MonitoringConfigService {
                     .monitoringStartedAt(now)
                     .monitoringActive(request.monitoringActive())
                     .createdAt(now)
+                    .updatedAt(now)
                     .build();
-            monitoringConfigRepository.save(config);
         } else {
             config = optionalConfig.get();
+
+            boolean wasActive = config.isMonitoringActive();
+            Integer previousInterval = config.getIntervalMinutes();
+
             config.setBrand(brand);
             config.setIntervalMinutes(request.intervalMinutes());
             config.setMonitoringActive(request.monitoringActive());
+            config.setUpdatedAt(now);
+
+            boolean isActive = request.monitoringActive();
+            Integer newInterval = request.intervalMinutes();
+
+            if (!isActive || newInterval == null) {
+                config.setNextRunAt(null);
+            } else if (!wasActive
+                    || !newInterval.equals(previousInterval)
+                    || config.getNextRunAt() == null) {
+                config.setMonitoringStartedAt(now);
+                config.setNextRunAt(
+                        now.plus(newInterval, ChronoUnit.MINUTES)
+                );
+            }
         }
 
-        config.setUpdatedAt(now);
-
+        if (config.isMonitoringActive()
+                && config.getIntervalMinutes() != null
+                && config.getNextRunAt() == null) {
+            config.setNextRunAt(
+                    now.plus(config.getIntervalMinutes(), ChronoUnit.MINUTES)
+            );
+        }
         return monitoringConfigRepository.save(config);
     }
 

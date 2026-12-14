@@ -1,4 +1,4 @@
-package com.brandanalytics.collectionservice.services;
+package com.brandanalytics.collectionservice.services.impl;
 
 import com.brandanalytics.collectionservice.dto.CollectionPeriod;
 import com.brandanalytics.collectionservice.dto.requests.MonitoringJobRequest;
@@ -12,6 +12,7 @@ import com.brandanalytics.collectionservice.models.monitorings.MonitoringConfig;
 import com.brandanalytics.collectionservice.models.monitorings.MonitoringConfigSource;
 import com.brandanalytics.collectionservice.models.monitorings.MonitoringKeyword;
 import com.brandanalytics.collectionservice.repositories.*;
+import com.brandanalytics.collectionservice.services.CollectionJobService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -62,17 +63,113 @@ public class CollectionJobServiceImpl implements CollectionJobService {
 
     @Transactional
     @Override
+    public boolean createScheduledJob(UUID configId) {
+        MonitoringConfig config = monitoringConfigRepository
+                .findByIdForUpdate(configId)
+                .orElse(null);
+
+        if (config == null) {
+            return false;
+        }
+
+        Instant now = Instant.now();
+        if (!config.isMonitoringActive() || config.getIntervalMinutes() == null
+                || config.getNextRunAt() == null || config.getNextRunAt().isAfter(now)) {
+            return false;
+        }
+
+        Brand brand = config.getBrand();
+
+        if (collectionJobRepository.existsByBrand_IdAndStatusIn(
+                brand.getId(),
+                List.of(CollectionJobStatus.PENDING, CollectionJobStatus.RUNNING)
+        )) {
+            return false;
+        }
+
+        List<MonitoringKeyword> keywords = monitoringKeywordRepository
+                .findAllByMonitoringConfig_Id(config.getId());
+        List<MonitoringConfigSource> configSources = configSourceRepository
+                .findAllByConfig_Id(config.getId());
+
+        if (keywords.isEmpty() || configSources.isEmpty()) {
+            log.warn(
+                    "Scheduled collection skipped: config {} has no keywords or sources",
+                    configId
+            );
+            config.setNextRunAt(now.plus(config.getIntervalMinutes(), ChronoUnit.MINUTES));
+            monitoringConfigRepository.save(config);
+            return false;
+        }
+
+        Instant since = config.getLastCoveredUntil() != null
+                ? config.getLastCoveredUntil()
+                : config.getMonitoringStartedAt();
+
+        if (!since.isBefore(now)) {
+            config.setNextRunAt(
+                    now.plus(config.getIntervalMinutes(), ChronoUnit.MINUTES)
+            );
+            monitoringConfigRepository.save(config);
+            return false;
+        }
+
+        Instant until = since.plus(MAX_PERIOD_DAYS, ChronoUnit.DAYS);
+
+        if (until.isAfter(now)) {
+            until = now;
+        }
+
+        CollectionPeriod period = new CollectionPeriod(since, until);
+
+        CollectionJob job = CollectionJob.builder()
+                .brand(brand)
+                .triggerType(CollectionJobTrigger.SCHEDULED)
+                .status(CollectionJobStatus.PENDING)
+                .requestedSince(period.since())
+                .requestedUntil(period.until())
+                .createdAt(now)
+                .build();
+
+        CollectionJob savedJob = collectionJobRepository.save(job);
+
+        List<CollectionJobSource> jobSources = new ArrayList<>();
+
+        for (MonitoringConfigSource configSource: configSources) {
+            CollectionJobSource jobSource = CollectionJobSource.builder()
+                    .job(savedJob)
+                    .sourceCode(configSource.getSource().getCode())
+                    .status(CollectionJobSourceStatus.PENDING)
+                    .build();
+            jobSources.add(jobSource);
+        }
+
+        collectionJobSourceRepository.saveAll(jobSources);
+
+        config.setNextRunAt(
+                now.plus(config.getIntervalMinutes(), ChronoUnit.MINUTES)
+        );
+
+        monitoringConfigRepository.save(config);
+
+        log.info(
+                "Scheduled collection job {} created for brand {}",
+                savedJob.getId(),
+                brand.getId()
+        );
+
+        return true;
+    }
+
+    @Transactional
+    @Override
     public CollectionJobResponse createManualJob(UUID userId, MonitoringJobRequest request) {
         Brand brand = brandRepository.findByUserId(userId)
                 .orElseThrow(UserBrandNotFoundException::new);
 
         MonitoringConfig config = monitoringConfigRepository
-                .findByBrand_UserId(brand.getUserId())
+                .findByBrandUserIdForUpdate(brand.getUserId())
                 .orElseThrow(UserConfigNotFoundException::new);
-
-        if (!config.isMonitoringActive()) {
-            throw new MonitoringNotActiveException();
-        }
 
         List<MonitoringKeyword> keywords = monitoringKeywordRepository
                 .findAllByMonitoringConfig_Id(config.getId());

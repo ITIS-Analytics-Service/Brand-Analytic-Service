@@ -5,8 +5,12 @@ import com.brandanalytics.collectionservice.models.collection_job.CollectionJobS
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.time.Instant;
 import java.util.Collection;
 import java.util.Optional;
 import java.util.UUID;
@@ -21,4 +25,38 @@ public interface CollectionJobRepository extends JpaRepository<CollectionJob, UU
     boolean existsByBrand_IdAndStatusIn(UUID brandId, Collection<CollectionJobStatus> status);
 
     Optional<CollectionJob> findByIdAndBrand_Id(UUID id, UUID brandId);
+
+    Page<CollectionJob> findAllByStatusOrderByCreatedAtAsc(
+            CollectionJobStatus status,
+            Pageable pageable
+    );
+
+    @Modifying
+    @Query("""
+        update CollectionJob job
+        set job.status = :newStatus,
+            job.startedAt = :startedAt
+        where job.id = :jobId
+            and job.status = :expectedStatus
+    """)
+    int claimJob(
+            @Param("jobId") UUID jobId,
+            @Param("expectedStatus") CollectionJobStatus expectedStatus,
+            @Param("newStatus") CollectionJobStatus newStatus,
+            @Param("startedAt") Instant startedAt
+    );
+
+    @Modifying
+    @Query("""
+    update CollectionJob job
+    set job.status = :pendingStatus,
+        job.startedAt = null
+    where job.id = :jobId
+        and job.status = :runningStatus
+    """)
+    int releaseClaim(
+            @Param("jobId") UUID jobId,
+            @Param("pendingStatus") CollectionJobStatus pendingStatus,
+            @Param("runningStatus") CollectionJobStatus runningStatus
+    );
 }

@@ -20,3 +20,9 @@ spring:
 app:
   jwt:
     public-key-path: classpath:keys/jwt-public.pem
+
+  concurrency:
+    max_jobs: 5
+
+  scheduler:
+    pending-jobs-delay-ms: 5000

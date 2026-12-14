@@ -68,7 +68,6 @@ public class MonitoringJobController {
             @PathVariable UUID jobId
     ) {
         UUID userId = UUID.fromString(jwt.getSubject());
-
         return ResponseEntity.ok(collectionJobService.getMyJob(userId, jobId));
     }
 }
