@@ -12,12 +12,13 @@ public class CollectionJobExecutor {
 
     private final ExecutorService executor;
     private final Semaphore semaphore;
-    private final CollectionJobProcessor processor;
+    private final JobProcessor processor;
 
     public CollectionJobExecutor(
             @Value("${app.concurrency.max_jobs:5}") int maxConcurrentJobs,
-            CollectionJobProcessor processor
+            JobProcessor processor
     ) {
+        this.processor = processor;
         if (maxConcurrentJobs <= 0) {
             throw new IllegalArgumentException(
                     "Maximum concurrent jobs must be positive"
@@ -26,7 +27,6 @@ public class CollectionJobExecutor {
 
         this.executor = Executors.newVirtualThreadPerTaskExecutor();
         this.semaphore = new Semaphore(maxConcurrentJobs);
-        this.processor = processor;
     }
 
     public boolean hasCapacity() {

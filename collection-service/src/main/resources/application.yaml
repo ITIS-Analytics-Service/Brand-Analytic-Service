@@ -26,3 +26,33 @@ app:
 
   scheduler:
     pending-jobs-delay-ms: 5000
+
+  search:
+    yandex:
+      base-url: https://searchapi.api.cloud.yandex.net
+      api-key: ${YANDEX_SEARCH_API_KEY}
+      folder-id: ${YANDEX_FOLDER_ID}
+      search-type: SEARCH_TYPE_RU
+      region: "225"
+      groups-on-page: 10
+      connect-timeout: 5s
+      read-timeout: 20s
+
+    limits:
+      max-requests-per-job: 3
+      max-requests-per-user-per-day: 12
+      min-interval-millis: 1000
+
+  rss:
+    connect-timeout: 5s
+    read-timeout: 15s
+
+    feeds:
+      - name: Lenta
+        url: https://lenta.ru/rss/news
+
+      - name: Interfax
+        url: https://www.interfax.ru/rss.asp
+
+      - name: Vedomosti
+        url: https://www.vedomosti.ru/rss/news

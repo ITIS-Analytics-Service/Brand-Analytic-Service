@@ -1,4 +1,4 @@
-package com.brandanalytics.collectionservice.services;
+package com.brandanalytics.collectionservice.schedulers;
 
 import java.util.UUID;
 

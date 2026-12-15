@@ -1,4 +1,4 @@
-package com.brandanalytics.collectionservice.services.impl;
+package com.brandanalytics.collectionservice.schedulers;
 
 import com.brandanalytics.collectionservice.collectors.Collector;
 import com.brandanalytics.collectionservice.collectors.CollectorRegistry;
@@ -8,7 +8,6 @@ import com.brandanalytics.collectionservice.models.collection_job.CollectionJobS
 import com.brandanalytics.collectionservice.models.collection_job.CollectionJobSourceStatus;
 import com.brandanalytics.collectionservice.services.CollectionJobContextService;
 import com.brandanalytics.collectionservice.services.CollectionJobStateService;
-import com.brandanalytics.collectionservice.services.JobProcessor;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

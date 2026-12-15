@@ -14,4 +14,13 @@ public record CollectionRequest(
         keywords = List.copyOf(keywords);
         exclusions = List.copyOf(exclusions);
     }
+
+    public boolean containsPublicationTime(Instant publishedAt) {
+        if (publishedAt == null) {
+            return false;
+        }
+
+        return !publishedAt.isBefore(since)
+                && publishedAt.isBefore(until);
+    }
 }
