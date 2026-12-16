@@ -16,6 +16,8 @@ import java.util.UUID;
 @AllArgsConstructor
 public class RawMention {
     @NotNull
+    private UUID eventId;
+    @NotNull
     private UUID brandId;
 
     @NotBlank
