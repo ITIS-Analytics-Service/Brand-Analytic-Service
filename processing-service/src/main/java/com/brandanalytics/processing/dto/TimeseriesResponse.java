@@ -1,4 +1,4 @@
-package dto;
+package com.brandanalytics.processing.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;

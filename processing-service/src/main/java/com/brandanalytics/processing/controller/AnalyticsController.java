@@ -1,10 +1,10 @@
-package controller;
+package com.brandanalytics.processing.controller;
 
-import dto.AnalyticsOverviewResponse;
-import dto.TimeseriesResponse;
+import com.brandanalytics.processing.dto.AnalyticsOverviewResponse;
+import com.brandanalytics.processing.dto.TimeseriesResponse;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.*;
-import repository.MentionRepository;
+import com.brandanalytics.processing.repository.MentionRepository;
 
 import java.time.*;
 import java.util.List;

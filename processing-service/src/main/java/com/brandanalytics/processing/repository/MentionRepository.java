@@ -1,6 +1,6 @@
-package repository;
+package com.brandanalytics.processing.repository;
 
-import entity.Mention;
+import com.brandanalytics.processing.entity.Mention;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;

@@ -1,7 +1,7 @@
-package service;
+package com.brandanalytics.processing.service;
 
-import dto.SentimentResult;
-import entity.Sentiment;
+import com.brandanalytics.processing.dto.SentimentResult;
+import com.brandanalytics.processing.entity.Sentiment;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;

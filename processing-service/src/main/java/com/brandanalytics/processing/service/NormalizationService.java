@@ -1,4 +1,4 @@
-package service;
+package com.brandanalytics.processing.service;
 
 import org.springframework.stereotype.Service;
 

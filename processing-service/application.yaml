@@ -1,11 +1,12 @@
 spring:
   application:
     name: processing-service
-
+  main:
+    web-application-type: servlet
   datasource:
-    url: ${DB_URL:jdbc:postgresql://localhost:5432/processing_db}
-    username: ${DB_USER:postgres}
-    password: ${DB_PASSWORD:postgres}
+    url: ${PROCESSING_DB_URL}
+    username: ${PROCESSING_DB_USER}
+    password: ${PROCESSING_DB_PASSWORD}
     driver-class-name: org.postgresql.Driver
     hikari:
       maximum-pool-size: 10
@@ -27,7 +28,7 @@ spring:
 
 
   kafka:
-    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092}
+    bootstrap-servers: ${PROCESSING_KAFKA_BOOTSTRAP}
     consumer:
       group-id: processing-service
       auto-offset-reset: earliest
@@ -49,7 +50,7 @@ spring:
 
 ml:
   service:
-    url: ${ML_SERVICE_URL:http://localhost:8000}
+    url: ${ML_SERVICE_URL}
     timeout-ms: 5000
 
 sentiment:

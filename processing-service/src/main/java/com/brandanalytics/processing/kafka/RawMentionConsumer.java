@@ -1,6 +1,6 @@
-package kafka;
+package com.brandanalytics.processing.kafka;
 
-import dto.RawMention;
+import com.brandanalytics.processing.dto.RawMention;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.kafka.annotation.BackOff;
@@ -11,7 +11,7 @@ import org.springframework.kafka.support.Acknowledgment;
 import org.springframework.kafka.support.KafkaHeaders;
 import org.springframework.messaging.handler.annotation.Header;
 import org.springframework.stereotype.Component;
-import service.MentionProcessingService;
+import com.brandanalytics.processing.service.MentionProcessingService;
 
 @Component
 public class RawMentionConsumer {

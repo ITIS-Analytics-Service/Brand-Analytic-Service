@@ -1,10 +1,10 @@
-package controller;
+package com.brandanalytics.processing.controller;
 
-import dto.MentionDetailResponse;
-import dto.MentionResponse;
-import dto.SentimentResult;
-import entity.Mention;
-import entity.Sentiment;
+import com.brandanalytics.processing.dto.MentionDetailResponse;
+import com.brandanalytics.processing.dto.MentionResponse;
+import com.brandanalytics.processing.dto.SentimentResult;
+import com.brandanalytics.processing.entity.Mention;
+import com.brandanalytics.processing.entity.Sentiment;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -15,7 +15,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import jakarta.persistence.criteria.Predicate;
-import repository.MentionRepository;
+import com.brandanalytics.processing.repository.MentionRepository;
 
 import java.time.Instant;
 import java.util.ArrayList;

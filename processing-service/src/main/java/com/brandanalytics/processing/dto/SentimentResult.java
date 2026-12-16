@@ -1,6 +1,6 @@
-package dto;
+package com.brandanalytics.processing.dto;
 
-import entity.Sentiment;
+import com.brandanalytics.processing.entity.Sentiment;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;

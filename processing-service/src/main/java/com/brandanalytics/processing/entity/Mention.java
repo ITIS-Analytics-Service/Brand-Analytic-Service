@@ -1,4 +1,4 @@
-package entity;
+package com.brandanalytics.processing.entity;
 
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;

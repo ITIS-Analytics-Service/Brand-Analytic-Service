@@ -1,6 +1,6 @@
-package config;
+package com.brandanalytics.processing.config;
 
-import dto.RawMention;
+import com.brandanalytics.processing.dto.RawMention;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.common.serialization.StringDeserializer;
 import org.springframework.beans.factory.annotation.Value;

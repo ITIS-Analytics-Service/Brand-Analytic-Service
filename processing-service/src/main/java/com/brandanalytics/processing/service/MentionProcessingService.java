@@ -1,13 +1,13 @@
-package service;
+package com.brandanalytics.processing.service;
 
-import dto.RawMention;
-import dto.SentimentResult;
-import entity.Mention;
+import com.brandanalytics.processing.dto.RawMention;
+import com.brandanalytics.processing.dto.SentimentResult;
+import com.brandanalytics.processing.entity.Mention;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import repository.MentionRepository;
+import com.brandanalytics.processing.repository.MentionRepository;
 
 @Service
 public class MentionProcessingService {

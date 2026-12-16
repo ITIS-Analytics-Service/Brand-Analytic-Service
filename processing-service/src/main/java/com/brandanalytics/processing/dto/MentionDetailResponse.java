@@ -1,26 +1,29 @@
-package dto;
+package com.brandanalytics.processing.dto;
 
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 @Getter
 @Setter
 @NoArgsConstructor
+@Builder
 @AllArgsConstructor
-public class MentionResponse {
+public class MentionDetailResponse {
     private UUID mentionId;
     private UUID brandId;
     private String sourceId;
+    private String externalId;
+    private UUID jobId;
     private String url;
     private String title;
-    private String snippet;
+    private String text;
     private String author;
     private Instant publishedAt;
     private Instant collectedAt;
+    private Instant processedAt;
     private SentimentResult sentiment;
+    private List<String> themes;
 }
