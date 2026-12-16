@@ -37,7 +37,6 @@ public class AnalyticsController {
         long total = mentionRepository.countByBrandIdAndPublishedAtBetween(null, fromResolved, toResolved);
         long withoutDate = mentionRepository.countMentionsWithoutDate(null);
 
-        // Упрощённые агрегаты (в реальном проекте — отдельные запросы)
         return new AnalyticsOverviewResponse(
                 new AnalyticsOverviewResponse.Period(fromResolved, toResolved),
                 new AnalyticsOverviewResponse.DataCoverage(fromResolved, toResolved),

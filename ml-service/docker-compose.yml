@@ -1,0 +1,23 @@
+services:
+  ml-sentiment:
+    build:
+      context: ./ml_service
+      dockerfile: Dockerfile
+    container_name: ml-sentiment
+    ports:
+      - "8001:8001"
+    environment:
+      - HF_HOME=/models
+      - HF_HUB_OFFLINE=1
+      - TRANSFORMERS_OFFLINE=1
+    volumes:
+      - hf_cache:/models
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8001/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+volumes:
+  hf_cache:

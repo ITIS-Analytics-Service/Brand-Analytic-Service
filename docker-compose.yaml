@@ -1,5 +1,12 @@
 
 services:
+  processing-service:
+    environment:
+      - ML_SERVICE_URL=http://ml-sentiment:8001
+    depends_on:
+      ml-sentiment:
+        condition: service_healthy
+
   auth-service:
     build:
       context: .
