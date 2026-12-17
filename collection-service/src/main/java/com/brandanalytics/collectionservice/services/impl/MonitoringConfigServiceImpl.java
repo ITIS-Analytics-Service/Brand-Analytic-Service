@@ -100,17 +100,25 @@ public class MonitoringConfigServiceImpl implements MonitoringConfigService {
     }
 
     private Brand createOrUpdateBrand(UUID userId, MonitoringConfigRequest request) {
-        Optional<Brand> optionalBrand = brandRepository.findByUserId(userId);
+        Optional<Brand> optionalBrand =
+                brandRepository.findByUserId(userId);
+
+        Instant now = Instant.now();
+
         Brand brand;
+
         if (optionalBrand.isEmpty()) {
             brand = Brand.builder()
                     .userId(userId)
                     .name(request.brandName())
+                    .createdAt(now)
                     .build();
         } else {
             brand = optionalBrand.get();
             brand.setName(request.brandName());
         }
+
+        brand.setUpdatedAt(now);
 
         return brandRepository.save(brand);
     }

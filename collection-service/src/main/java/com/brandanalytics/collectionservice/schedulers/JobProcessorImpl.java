@@ -26,17 +26,34 @@ public class JobProcessorImpl implements JobProcessor {
 
     @Override
     public void process(UUID jobId) {
+        try {
+            processJob(jobId);
+        } catch (Exception e) {
+            log.error(
+                    "Unexpected error while processing collection job {}",
+                    jobId,
+                    e
+            );
+
+            try {
+                stateService.failJob(
+                        jobId,
+                        getErrorMessage(e)
+                );
+            } catch (Exception stateException) {
+                log.error(
+                        "Failed to mark collection job {} as FAILED",
+                        jobId,
+                        stateException
+                );
+            }
+        }
+    }
+
+    private void processJob(UUID jobId) {
         log.info("Starting collection job: {}", jobId);
 
-        CollectionJobContext context;
-
-        try {
-            context = contextService.load(jobId);
-        } catch (Exception e) {
-            log.error("Could not load context for job {}", jobId, e);
-            stateService.failJob(jobId, getErrorMessage(e));
-            return;
-        }
+        CollectionJobContext context = contextService.load(jobId);
 
         for (CollectionJobSource source: context.sources()) {
             String sourceCode = source.getSourceCode();
@@ -104,6 +121,7 @@ public class JobProcessorImpl implements JobProcessor {
         }
 
         stateService.finishJob(jobId);
+
         log.info("Collection job {} finished", jobId);
     }
 

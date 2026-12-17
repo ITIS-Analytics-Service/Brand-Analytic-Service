@@ -16,10 +16,10 @@ public class KeywordMatcher {
             | Pattern.UNICODE_CHARACTER_CLASS;
 
     private static final String LEFT_BOUNDARY =
-            "(?<![\\\\p{L}\\\\p{N}_])";
+            "(?<![\\p{L}\\p{N}_])";
 
     private static final String RIGHT_BOUNDARY =
-            "(?![\\\\p{L}\\\\p{N}_])";
+            "(?![\\p{L}\\p{N}_])";
 
 
     public List<Pattern> compile(

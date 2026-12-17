@@ -2,9 +2,11 @@ package com.brandanalytics.collectionservice.repositories;
 
 import com.brandanalytics.collectionservice.models.collection_job.CollectionJob;
 import com.brandanalytics.collectionservice.models.collection_job.CollectionJobStatus;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -12,6 +14,7 @@ import org.springframework.stereotype.Repository;
 
 import java.time.Instant;
 import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -58,5 +61,24 @@ public interface CollectionJobRepository extends JpaRepository<CollectionJob, UU
             @Param("jobId") UUID jobId,
             @Param("pendingStatus") CollectionJobStatus pendingStatus,
             @Param("runningStatus") CollectionJobStatus runningStatus
+    );
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("""
+    select job
+    from CollectionJob job
+    where job.id = :jobId
+    """)
+    Optional<CollectionJob> findByIdForUpdate(
+            @Param("jobId") UUID jobId
+    );
+
+    @Query("""
+    select job.id
+    from CollectionJob job
+    where job.status = :status
+    """)
+    List<UUID> findIdsByStatus(
+            @Param("status") CollectionJobStatus status
     );
 }

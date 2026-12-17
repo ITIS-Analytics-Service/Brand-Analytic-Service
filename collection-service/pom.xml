@@ -114,6 +114,7 @@
     </dependencies>
 
     <build>
+        <finalName>collection-service</finalName>
         <plugins>
 
         </plugins>

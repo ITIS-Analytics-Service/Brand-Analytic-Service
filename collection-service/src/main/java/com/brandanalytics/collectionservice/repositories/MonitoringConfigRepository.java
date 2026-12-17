@@ -38,11 +38,23 @@ public interface MonitoringConfigRepository extends JpaRepository<MonitoringConf
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("""
-        select config
-        from MonitoringConfig config
-        where config.brand.userId = :userId
+    select config
+    from MonitoringConfig config
+    where config.brand.userId = :userId
     """)
-    Optional<MonitoringConfig> findByBrandUserIdForUpdate(UUID brandUserId);
+    Optional<MonitoringConfig> findByBrandUserIdForUpdate(
+            @Param("userId") UUID userId
+    );
 
     Optional<MonitoringConfig> findByBrand_Id(UUID brandId);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("""
+    select config
+    from MonitoringConfig config
+    where config.brand.id = :brandId
+    """)
+    Optional<MonitoringConfig> findByBrandIdForUpdate(
+            @Param("brandId") UUID brandId
+    );
 }

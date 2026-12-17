@@ -1,0 +1,209 @@
+@authUrl = http://localhost:8091
+@collectionUrl = http://localhost:8092
+
+### 1. Register
+
+POST {{authUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "username": "collection-test",
+  "email": "collection-test@example.com",
+  "password": "TestPassword123!"
+}
+
+### 2. Login
+
+POST {{authUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "collection-test@example.com",
+  "password": "TestPassword123!"
+}
+
+> {%
+    client.global.set("accessToken", response.body.accessToken);
+    client.global.set("refreshToken", response.body.refreshToken);
+%}
+
+### Logout
+
+POST {{authUrl}}/api/auth/logout
+Authorization: Bearer {{accessToken}}
+### 3. Get sources
+
+GET {{collectionUrl}}/sources
+Authorization: Bearer {{accessToken}}
+
+### 5. Create monitoring configuration
+
+PUT {{collectionUrl}}/brands/me
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "brandName": "Тестовый мониторинг",
+  "monitoringActive": true,
+  "intervalMinutes": null,
+  "selectedSources": [
+    "rss"
+  ]
+}
+
+### 6. Get monitoring configuration
+
+GET {{collectionUrl}}/brands/me
+Authorization: Bearer {{accessToken}}
+
+### 7. Update keywords
+
+PUT {{collectionUrl}}/brands/me/keywords
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "keywords": [
+    {
+      "value": "Россия",
+      "matchType": "WORD"
+    },
+    {
+      "value": "России",
+      "matchType": "WORD"
+    },
+    {
+      "value": "Москва",
+      "matchType": "WORD"
+    },
+    {
+      "value": "Москве",
+      "matchType": "WORD"
+    },
+    {
+      "value": "США",
+      "matchType": "WORD"
+    },
+    {
+      "value": "Банк России",
+      "matchType": "PHRASE"
+    }
+  ]
+}
+
+### 8. Get keywords
+
+GET {{collectionUrl}}/brands/me/keywords
+Authorization: Bearer {{accessToken}}
+
+### 9. Create manual monitoring job
+
+POST {{collectionUrl}}/monitoring-jobs
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{}
+
+> {%
+    client.global.set("jobId", response.body.id);
+%}
+
+### Get job details
+
+GET {{collectionUrl}}/monitoring-jobs/d2e11e93-7642-4077-b848-b574c121b9de
+Authorization: Bearer {{accessToken}}
+
+### Get job details
+
+GET {{collectionUrl}}/monitoring-jobs/{{jobId}}
+Authorization: Bearer {{accessToken}}
+
+### Get monitoring history
+
+GET {{collectionUrl}}/monitoring-jobs?page=0&size=10
+Authorization: Bearer {{accessToken}}
+
+### 12. Add domain exclusion
+
+POST {{collectionUrl}}/brands/me/exclusions
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "type": "DOMAIN",
+  "value": "lenta.ru"
+}
+
+> {%
+    client.global.set("exclusionId", response.body.id);
+%}
+
+### 13. Get exclusions
+
+GET {{collectionUrl}}/brands/me/exclusions
+Authorization: Bearer {{accessToken}}
+
+### 14. Create job with domain exclusion
+
+POST {{collectionUrl}}/monitoring-jobs
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "since": "2026-11-17T20:12:19.058303Z",
+  "until": "2026-12-17T20:12:19.058303Z"
+}
+
+> {%
+    client.global.set("excludedJobId", response.body.id);
+%}
+
+### 15. Get job with exclusion
+
+GET {{collectionUrl}}/monitoring-jobs/{{excludedJobId}}
+Authorization: Bearer {{accessToken}}
+
+
+### 16. Delete exclusion
+
+DELETE {{collectionUrl}}/brands/me/exclusions/{{exclusionId}}
+Authorization: Bearer {{accessToken}}
+
+### 17. Enable automatic monitoring
+
+PUT {{collectionUrl}}/brands/me
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "brandName": "Тестовый мониторинг",
+  "monitoringActive": true,
+  "intervalMinutes": 5,
+  "selectedSources": [
+    "rss"
+  ]
+}
+
+### 18. Check scheduled jobs
+
+GET {{collectionUrl}}/monitoring-jobs?page=0&size=10
+Authorization: Bearer {{accessToken}}
+
+### 19. Check monitoring boundaries
+
+GET {{collectionUrl}}/brands/me
+Authorization: Bearer {{accessToken}}
+
+### Refresh access token
+
+POST {{authUrl}}/api/auth/refresh-token
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refreshToken}}"
+}
+
+> {%
+    client.global.set("accessToken", response.body.accessToken);
+    client.global.set("refreshToken", response.body.refreshToken);
+%}
