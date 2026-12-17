@@ -21,20 +21,27 @@ public interface MentionRepository extends JpaRepository<Mention, UUID>,
 
     Optional<Mention> findByIdAndBrandId(UUID id, UUID brandId);
 
-    @Query("""
-            SELECT COUNT(m) FROM Mention m
-            WHERE m.brandId = :brandId
-              AND m.publishedAt IS NULL
-            """)
-    long countMentionsWithoutDate(@Param("brandId") UUID brandId);
+    boolean existsByEventId(UUID eventId);
+
+    interface AnalyticsRow {
+        Instant getPublishedAt();
+        Instant getCollectedAt();
+        String getSourceId();
+        String getUrl();
+        com.brandanalytics.processing.entity.Sentiment getSentiment();
+    }
 
     @Query("""
-            SELECT MIN(m.publishedAt), MAX(m.publishedAt)
-            FROM Mention m
-            WHERE m.brandId = :brandId
-              AND m.publishedAt IS NOT NULL
-            """)
-    Object[] findDataCoverage(@Param("brandId") UUID brandId);
+        select m.publishedAt as publishedAt, m.collectedAt as collectedAt,
+               m.sourceId as sourceId, m.url as url, m.sentiment as sentiment
+        from Mention m
+        where m.brandId = :brandId
+          and coalesce(m.publishedAt, m.collectedAt) >= :start
+          and coalesce(m.publishedAt, m.collectedAt) < :end
+        """)
+    java.util.List<AnalyticsRow> analytics(@Param("brandId") UUID brandId,
+            @Param("start") Instant start, @Param("end") Instant end);
 
-    long countByBrandIdAndPublishedAtBetween(UUID brandId, Instant from, Instant to);
+    java.util.List<AnalyticsRow> findByBrandIdAndCollectedAtGreaterThanEqualAndCollectedAtLessThan(
+            UUID brandId, Instant start, Instant end);
 }

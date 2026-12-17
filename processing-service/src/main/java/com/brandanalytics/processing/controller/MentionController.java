@@ -21,6 +21,9 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import com.brandanalytics.processing.service.BrandResolver;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import java.util.UUID;
 
 @RestController
@@ -28,13 +31,16 @@ import java.util.UUID;
 public class MentionController {
 
     private final MentionRepository mentionRepository;
+    private final BrandResolver brands;
 
-    public MentionController(MentionRepository mentionRepository) {
+    public MentionController(MentionRepository mentionRepository, BrandResolver brands) {
+        this.brands = brands;
         this.mentionRepository = mentionRepository;
     }
 
     @GetMapping
     public Page<MentionResponse> list(
+            @AuthenticationPrincipal Jwt jwt,
             @RequestParam(required = false) String q,
             @RequestParam(required = false) List<Sentiment> sentiment,
             @RequestParam(required = false) String sourceId,
@@ -44,24 +50,26 @@ public class MentionController {
             @RequestParam(required = false) Boolean hasDate,
             @PageableDefault(page = 0, size = 20, sort = "publishedAt", direction = Sort.Direction.DESC) Pageable pageable
     ) {
-        Specification<Mention> spec = buildSpecification(q, sentiment, sourceId, domain, from, to, hasDate);
+        UUID brandId = brands.resolve(jwt);
+        Specification<Mention> spec = buildSpecification(brandId, q, sentiment, sourceId, domain, from, to, hasDate);
         return mentionRepository.findAll(spec, pageable).map(this::toResponse);
     }
 
     @GetMapping("/{mentionId}")
-    public ResponseEntity<MentionDetailResponse> detail(@PathVariable UUID mentionId) {
-        return mentionRepository.findById(mentionId)
+    public ResponseEntity<MentionDetailResponse> detail(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID mentionId) {
+        return mentionRepository.findByIdAndBrandId(mentionId, brands.resolve(jwt))
                 .map(this::toDetailResponse)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
 
     private Specification<Mention> buildSpecification(
-            String q, List<Sentiment> sentiments, String sourceId,
+            UUID brandId, String q, List<Sentiment> sentiments, String sourceId,
             String domain, Instant from, Instant to, Boolean hasDate) {
 
         return (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
+            predicates.add(cb.equal(root.get("brandId"), brandId));
 
             if (q != null && !q.isBlank()) {
                 String pattern = "%" + q.toLowerCase() + "%";

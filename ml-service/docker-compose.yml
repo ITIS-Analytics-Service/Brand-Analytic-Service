@@ -1,7 +1,7 @@
 services:
   ml-sentiment:
     build:
-      context: ./ml_service
+      context: .
       dockerfile: Dockerfile
     container_name: ml-sentiment
     ports:

@@ -31,7 +31,6 @@ public class RawMention {
 
     private String title;
 
-    @NotBlank
     private String text;
     private String author;
     private Instant publishedAt;

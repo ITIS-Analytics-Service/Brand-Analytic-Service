@@ -29,11 +29,6 @@
 
         <dependency>
             <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-webflux</artifactId>
-        </dependency>
-
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-data-jpa</artifactId>
         </dependency>
         <dependency>
@@ -43,8 +38,12 @@
         </dependency>
 
         <dependency>
-            <groupId>org.springframework.kafka</groupId>
-            <artifactId>spring-kafka</artifactId>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-kafka</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-oauth2-resource-server</artifactId>
         </dependency>
 
         <dependency>
@@ -60,13 +59,6 @@
             <groupId>org.flywaydb</groupId>
             <artifactId>flyway-database-postgresql</artifactId>
         </dependency>
-
-            <dependency>
-                <groupId>org.projectlombok</groupId>
-                <artifactId>lombok</artifactId>
-                <version>1.18.48</version>
-                <scope>provided</scope>
-            </dependency>
 
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -94,15 +86,15 @@
             <artifactId>spring-kafka-test</artifactId>
             <scope>test</scope>
         </dependency>
-        <dependency>
-            <groupId>me.paulschwarz</groupId>
-            <artifactId>springboot4-dotenv</artifactId>
-            <version>5.1.0</version>
-            <scope>runtime</scope>
-        </dependency>
     </dependencies>
 
     <build>
+        <finalName>processing-service</finalName>
+    </build>
+    <profiles>
+        <profile>
+            <id>openapi</id>
+            <build>
         <plugins>
             <plugin>
                 <groupId>org.springframework.boot</groupId>
@@ -144,5 +136,7 @@
                 </configuration>
             </plugin>
         </plugins>
-    </build>
+            </build>
+        </profile>
+    </profiles>
 </project>

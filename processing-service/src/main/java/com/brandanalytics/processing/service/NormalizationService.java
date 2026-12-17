@@ -27,7 +27,7 @@ public class NormalizationService {
                     ? uri.getScheme().toLowerCase(Locale.ROOT) : "https";
             String host = uri.getHost() != null
                     ? uri.getHost().toLowerCase(Locale.ROOT) : "";
-            String path = uri.getPath() != null ? uri.getPath() : "";
+            String path = uri.getRawPath() != null ? uri.getRawPath() : "";
             // Убираем завершающий слэш, если путь не корневой
             if (path.length() > 1 && path.endsWith("/")) {
                 path = path.substring(0, path.length() - 1);
@@ -35,7 +35,8 @@ public class NormalizationService {
             int port = uri.getPort();
             String portPart = (port == -1 || (port == 80 && "http".equals(scheme))
                     || (port == 443 && "https".equals(scheme))) ? "" : ":" + port;
-            return scheme + "://" + host + portPart + path;
+            String query = uri.getRawQuery() == null ? "" : "?" + uri.getRawQuery();
+            return scheme + "://" + host + portPart + path + query;
         } catch (URISyntaxException e) {
             // Если URL невалидный, возвращаем trimmed-версию
             return rawUrl.trim();

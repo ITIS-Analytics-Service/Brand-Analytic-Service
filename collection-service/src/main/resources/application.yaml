@@ -1,3 +1,83 @@
+server:
+  port: 8092
+
 spring:
   application:
     name: collection-service
+
+  datasource:
+    url: ${COLLECTION_DB_URL:jdbc:postgresql://localhost:5432/collection_service_db}
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+
+  liquibase:
+    change-log: classpath:/db/changelog/db.changelog-master.yaml
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JacksonJsonSerializer
+      acks: all
+
+      properties:
+        "[spring.json.add.type.headers]": false
+        "[enable.idempotence]": true
+        "[delivery.timeout.ms]": 30000
+        "[request.timeout.ms]": 10000
+        "[max.block.ms]": 10000
+
+app:
+  jwt:
+    public-key-path: classpath:keys/jwt-public.pem
+
+  concurrency:
+    max_jobs: 5
+
+  scheduler:
+    pending-jobs-delay-ms: 5000
+    monitoring-delay-ms: 30000
+
+  recovery:
+    enabled: ${COLLECTION_RECOVERY_ENABLED:false}
+
+  search:
+    yandex:
+      base-url: https://searchapi.api.cloud.yandex.net
+      api-key: ${YANDEX_SEARCH_API_KEY}
+      folder-id: ${YANDEX_FOLDER_ID}
+      search-type: SEARCH_TYPE_RU
+      region: "225"
+      groups-on-page: 10
+      connect-timeout: 5s
+      read-timeout: 20s
+
+    limits:
+      max-requests-per-job: 3
+      max-requests-per-user-per-day: 12
+      min-interval-millis: 1000
+
+  rss:
+    connect-timeout: 5s
+    read-timeout: 15s
+
+    feeds:
+      - name: Lenta
+        url: https://lenta.ru/rss/news
+
+      - name: Interfax
+        url: https://www.interfax.ru/rss.asp
+
+      - name: Vedomosti
+        url: https://www.vedomosti.ru/rss/news
+
+  kafka:
+    topics:
+      raw-mentions: raw-mentions

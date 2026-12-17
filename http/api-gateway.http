@@ -1,0 +1,56 @@
+@gatewayUrl = http://localhost:8080
+
+### 1. Gateway health
+
+GET {{gatewayUrl}}/actuator/health
+
+### 2. Login through Gateway
+
+POST {{gatewayUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "collection-test@example.com",
+  "password": "TestPassword123!"
+}
+
+> {%
+    client.global.set("accessToken", response.body.accessToken);
+    client.global.set("refreshToken", response.body.refreshToken);
+%}
+
+### 3. Get monitoring config
+
+GET {{gatewayUrl}}/brands/me
+Authorization: Bearer {{accessToken}}
+
+### 4. Get keywords
+
+GET {{gatewayUrl}}/brands/me/keywords
+Authorization: Bearer {{accessToken}}
+
+### 5. Get monitoring history
+
+GET {{gatewayUrl}}/monitoring-jobs?page=0&size=10
+Authorization: Bearer {{accessToken}}
+
+### 6. Request without JWT
+
+GET {{gatewayUrl}}/brands/me
+
+///
+
+### Получить упоминания
+GET http://localhost:8080/mentions?page=0&size=5
+Authorization: Bearer {{accessToken}}
+
+### Получить общую аналитику
+GET http://localhost:8080/analytics/overview
+Authorization: Bearer {{accessToken}}
+
+### Получить динамику упоминаний
+GET http://localhost:8080/analytics/timeseries?interval=day&groupBy=publishedAt
+Authorization: Bearer {{accessToken}}
+
+### Получение упоминаний без JWT
+GET http://localhost:8080/mentions?page=0&size=5

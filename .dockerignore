@@ -1,8 +1,13 @@
 .env
+.env.*
+**/.env
+**/.env.*
+
 .idea
-
-**/target
-
 .git
 
+**/target
 **/secrets
+**/*.iml
+
+**/*.log

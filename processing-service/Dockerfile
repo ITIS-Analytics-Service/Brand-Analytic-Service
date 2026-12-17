@@ -1,4 +1,4 @@
-FROM maven:3.9-eclipse-temurin-24 AS builder
+FROM maven:3.9-eclipse-temurin-21 AS builder
 
 WORKDIR /workspace
 
@@ -12,11 +12,11 @@ COPY processing-service/src processing-service/src
 
 RUN mvn -f processing-service/pom.xml package -DskipTests
 
-FROM eclipse-temurin:24-jre
+FROM eclipse-temurin:21-jre
 
 WORKDIR /app
 
-COPY --from=builder /workspace/processing-service/target/*.jar /app/app.jar
+COPY --from=builder /workspace/processing-service/target/processing-service.jar /app/app.jar
 
 EXPOSE 8081
 
