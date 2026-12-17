@@ -47,7 +47,8 @@ public class MentionProcessingService {
             externalId = null; // Будем использовать URL для дедупликации
         }
 
-        if (isDuplicate(raw.getBrandId(), raw.getSourceId(), externalId, normalizedUrl)) {
+        if (mentionRepository.existsByEventId(raw.getEventId())
+                || isDuplicate(raw.getBrandId(), raw.getSourceId(), externalId, normalizedUrl)) {
             log.info("Duplicate mention detected for brandId={}, sourceId={}, externalId={}, url={}",
                     raw.getBrandId(), raw.getSourceId(), externalId, normalizedUrl);
             return false;
@@ -57,9 +58,15 @@ public class MentionProcessingService {
         String cleanedTitle = textCleaner.clean(raw.getTitle());
 
         // Анализ тональности
-        SentimentResult sentimentResult = sentimentAnalyzer.analyze(cleanedText);
+        String input = cleanedText == null || cleanedText.isBlank() ? cleanedTitle : cleanedText;
+        if (input == null || input.isBlank()) {
+            throw new IllegalArgumentException("Expected a title or text");
+        }
+        SentimentResult sentimentResult = sentimentAnalyzer.analyze(input);
 
         Mention mention = new Mention();
+        mention.setEventId(raw.getEventId());
+        mention.setJobId(raw.getJobId());
         mention.setBrandId(raw.getBrandId());
         mention.setSourceId(raw.getSourceId());
         mention.setExternalId(externalId);

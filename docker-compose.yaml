@@ -1,11 +1,3 @@
-x-processing-service-config:
-  environment:
-    - ML_SERVICE_URL=http://ml-sentiment:8001
-
-  depends_on:
-    ml-sentiment:
-      condition: service_healthy
-
 services:
   api-gateway:
     build:
@@ -18,6 +10,7 @@ services:
       - "127.0.0.1:8080:8080"
 
     environment:
+      PROCESSING_SERVICE_URL: http://processing-service:8081
       AUTH_SERVICE_URL: http://auth-service:8091
       COLLECTION_SERVICE_URL: http://collection-service:8092
 
@@ -34,7 +27,7 @@ services:
     image: brand-analytics/auth-service:1.0
 
     ports:
-      - "8091:8091"
+      - "127.0.0.1:8091:8091"
 
     environment:
       DB_URL: ${DB_URL}
@@ -59,7 +52,7 @@ services:
     image: brand-analytics/collection-service:1.0
 
     ports:
-      - "8092:8092"
+      - "127.0.0.1:8092:8092"
 
     env_file:
       - ./collection-service/.env
@@ -85,11 +78,47 @@ services:
         condition: service_healthy
 
 
+  processing-service:
+    build:
+      context: .
+      dockerfile: processing-service/Dockerfile
+    environment:
+      PROCESSING_DB_URL: jdbc:postgresql://postgres:5432/processing_service_db
+      PROCESSING_DB_USER: ${POSTGRES_USER}
+      PROCESSING_DB_PASSWORD: ${POSTGRES_PASSWORD}
+      PROCESSING_KAFKA_BOOTSTRAP: kafka:29092
+      COLLECTION_SERVICE_URL: http://collection-service:8092
+      ML_SERVICE_URL: http://ml-sentiment:8001
+      PUBLIC_KEY_PATH: file:/app/keys/jwt-public.pem
+    volumes:
+      - "./collection-service/src/main/resources/keys/jwt-public.pem:/app/keys/jwt-public.pem:ro"
+    depends_on:
+      postgres-init:
+        condition: service_completed_successfully
+      kafka:
+        condition: service_healthy
+      collection-service:
+        condition: service_started
+      ml-sentiment:
+        condition: service_healthy
+
+  ml-sentiment:
+    build: ./ml-service
+    environment:
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8001/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+
   postgres:
     image: postgres:16
 
     ports:
-      - "5432:5432"
+      - "127.0.0.1:15432:5432"
 
     environment:
       POSTGRES_DB: ${POSTGRES_DB}
@@ -135,7 +164,7 @@ services:
   redis:
     image: redis:7-alpine
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s

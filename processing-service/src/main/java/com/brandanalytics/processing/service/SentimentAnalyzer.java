@@ -24,10 +24,14 @@ public class SentimentAnalyzer {
 
     public SentimentAnalyzer(
             RestClient.Builder restClientBuilder,
+            @Value("${ml.service.timeout-ms:5000}") int timeoutMs,
             @Value("${ml.service.url}") String mlServiceUrl,
             @Value("${sentiment.fallback.positive-words}") String positiveCsv,
             @Value("${sentiment.fallback.negative-words}") String negativeCsv) {
-        this.restClient = restClientBuilder.baseUrl(mlServiceUrl).build();
+        var factory = new org.springframework.http.client.SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(2000);
+        factory.setReadTimeout(timeoutMs);
+        this.restClient = restClientBuilder.baseUrl(mlServiceUrl).requestFactory(factory).build();
         this.positiveWords = Arrays.stream(positiveCsv.split(","))
                 .map(String::trim)
                 .map(String::toLowerCase)
@@ -50,7 +54,7 @@ public class SentimentAnalyzer {
         try {
             var request = new MlRequest(text);
             SentimentResult response = restClient.post()
-                    .uri("/analyze")
+                    .uri("/predict")
                     .body(request)
                     .retrieve()
                     .body(SentimentResult.class);
@@ -68,9 +72,10 @@ public class SentimentAnalyzer {
      * Простой словарный анализатор на основе подсчёта позитивных/негативных слов.
      */
     private SentimentResult fallbackAnalyze(String text) {
-        String lower = text.toLowerCase();
-        long positiveCount = positiveWords.stream().filter(lower::contains).count();
-        long negativeCount = negativeWords.stream().filter(lower::contains).count();
+        Set<String> words = new java.util.HashSet<>(Arrays.asList(
+                text.toLowerCase(java.util.Locale.ROOT).split("[^\\p{L}\\p{N}]+")));
+        long positiveCount = positiveWords.stream().filter(words::contains).count();
+        long negativeCount = negativeWords.stream().filter(words::contains).count();
 
         Sentiment label;
         float score;

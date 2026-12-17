@@ -17,9 +17,9 @@ sentiment_pipeline = pipeline(
 )
 
 LABEL_MAP = {
-    "LABEL_0": "NEGATIVE",
-    "LABEL_1": "NEUTRAL",
-    "LABEL_2": "POSITIVE",
+    "LABEL_0": "NEUTRAL",
+    "LABEL_1": "POSITIVE",
+    "LABEL_2": "NEGATIVE",
     "NEGATIVE": "NEGATIVE",
     "NEUTRAL": "NEUTRAL",
     "POSITIVE": "POSITIVE",

@@ -17,36 +17,36 @@ spring:
       ddl-auto: validate
     properties:
       hibernate:
-        dialect: org.hibernate.dialect.PostgreSQLDialect
         format_sql: true
     open-in-view: false
 
   flyway:
     enabled: true
-    baseline-on-migrate: true
+    baseline-on-migrate: false
     locations: classpath:db/migration
 
 
   kafka:
-    bootstrap-servers: ${PROCESSING_KAFKA_BOOTSTRAP}
+    bootstrap-servers: ${PROCESSING_KAFKA_BOOTSTRAP:localhost:9092}
     consumer:
       group-id: processing-service
       auto-offset-reset: earliest
       enable-auto-commit: false
+      max-poll-records: 10
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
-      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
-      properties:
-        spring.json.trusted.packages: "org.example.processing.dto"
-        spring.json.value.default.type: org.example.processing.dto.RawMention
+      value-deserializer: org.apache.kafka.common.serialization.ByteArrayDeserializer
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
-      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      value-serializer: org.apache.kafka.common.serialization.ByteArraySerializer
       acks: all
-      properties:
-        enable.idempotence: true
     listener:
-      ack-mode: manual_immediate
+      ack-mode: record
       concurrency: 3
+
+app:
+  jwt:
+    public-key-path: ${PUBLIC_KEY_PATH:file:../collection-service/src/main/resources/keys/jwt-public.pem}
+  collection-url: ${COLLECTION_SERVICE_URL:http://localhost:8092}
 
 ml:
   service:
@@ -60,7 +60,7 @@ sentiment:
 
 logging:
   level:
-    org.example.processing: INFO
+    com.brandanalytics.processing: INFO
     org.springframework.kafka: INFO
 
 server:

@@ -1,63 +1,44 @@
 package com.brandanalytics.processing.kafka;
 
 import com.brandanalytics.processing.dto.RawMention;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.kafka.annotation.BackOff;
-import org.springframework.kafka.annotation.DltHandler;
-import org.springframework.kafka.annotation.KafkaListener;
-import org.springframework.kafka.annotation.RetryableTopic;
-import org.springframework.kafka.support.Acknowledgment;
-import org.springframework.kafka.support.KafkaHeaders;
-import org.springframework.messaging.handler.annotation.Header;
-import org.springframework.stereotype.Component;
 import com.brandanalytics.processing.service.MentionProcessingService;
+import jakarta.validation.Validator;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.kafka.clients.consumer.ConsumerRecord;
+import org.springframework.kafka.annotation.*;
+import org.springframework.stereotype.Component;
+import tools.jackson.databind.ObjectMapper;
 
+@Slf4j
 @Component
+@RequiredArgsConstructor
 public class RawMentionConsumer {
-
-    private static final Logger log = LoggerFactory.getLogger(RawMentionConsumer.class);
-
-    private final MentionProcessingService processingService;
-
-    public RawMentionConsumer(MentionProcessingService processingService) {
-        this.processingService = processingService;
-    }
+    private final MentionProcessingService processing;
+    private final ObjectMapper mapper;
+    private final Validator validator;
 
     @RetryableTopic(
             attempts = "4",
-            backOff = @BackOff(delay = 1000, multiplier = 2, maxDelay = 10_000),
-            dltTopicSuffix = "-dlt",
-            autoCreateTopics = "true"
+            backOff = @BackOff(delay = 1000, multiplier = 2, maxDelay = 10000),
+            numPartitions = "3", replicationFactor = "1",
+            kafkaTemplate = "kafkaTemplate", dltTopicSuffix = "-dlt"
     )
-    @KafkaListener(
-            topics = "raw-mentions",
-            groupId = "processing-service",
-            containerFactory = "kafkaListenerContainerFactory"
-    )
-    public void consume(RawMention rawMention,
-                        Acknowledgment ack,
-                        @Header(KafkaHeaders.RECEIVED_KEY) String key,
-                        @Header(KafkaHeaders.RECEIVED_PARTITION) int partition,
-                        @Header(KafkaHeaders.OFFSET) long offset) {
-        log.info("Received raw mention: key={}, partition={}, offset={}", key, partition, offset);
-        try {
-            boolean saved = processingService.process(rawMention);
-            if (saved) {
-                log.info("Mention processed and saved successfully");
-            } else {
-                log.info("Mention was a duplicate, skipped");
-            }
-            ack.acknowledge();
-        } catch (Exception e) {
-            log.error("Failed to process mention: {}", rawMention, e);
-            throw e;
+    @KafkaListener(topics = "raw-mentions", groupId = "processing-service")
+    public void consume(ConsumerRecord<String, byte[]> record) {
+        // Decode inside the listener so even malformed JSON can reach the DLT.
+        RawMention raw = mapper.readValue(record.value(), RawMention.class);
+        if (raw == null || !validator.validate(raw).isEmpty()
+                || !raw.getBrandId().toString().equals(record.key())) {
+            throw new IllegalArgumentException("Invalid raw mention or brand key");
         }
+        boolean saved = processing.process(raw);
+        log.info("eventId={} jobId={} saved={}", raw.getEventId(), raw.getJobId(), saved);
     }
 
     @DltHandler
-    public void handleDlt(RawMention rawMention,
-                          @Header(KafkaHeaders.RECEIVED_KEY) String key) {
-        log.error("Message moved to DLT after all retries. key={}, mention={}", key, rawMention);
+    public void handleDlt(ConsumerRecord<String, byte[]> record) {
+        log.error("DLT topic={} partition={} offset={}",
+                record.topic(), record.partition(), record.offset());
     }
 }

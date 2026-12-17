@@ -8,7 +8,6 @@ import lombok.Setter;
 
 import java.time.Instant;
 import java.util.UUID;
-;
 
 @Entity
 @Getter
@@ -20,6 +19,9 @@ public class Mention {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
+
+    @Column(name = "event_id")
+    private UUID eventId;
 
     @Column(name = "brand_id", nullable = false)
     private UUID brandId;
